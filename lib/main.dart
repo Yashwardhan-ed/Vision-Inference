@@ -290,10 +290,14 @@ class _ModelLoaderScreenState extends State<ModelLoaderScreen> {
       ).fromNetwork(
         model.url,
       ).withProgress((progress) {
-        setState(() {
-          _progressText = 'Downloading components: $progress%';
-          _downloadProgress = progress.toDouble() / 100.0;
-        });
+        final double newProgress = progress.toDouble() / 100.0;
+        // Ignore status-induced progress resets (like 0%) while downloading
+        if (newProgress > (_downloadProgress ?? 0.0)) {
+          setState(() {
+            _progressText = 'Downloading components: $progress%';
+            _downloadProgress = newProgress;
+          });
+        }
       }).install();
 
       // Set download status to true and initialize
